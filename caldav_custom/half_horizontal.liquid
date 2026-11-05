@@ -6,7 +6,7 @@
 {%- assign day_prev = 0 -%}
 {%- assign show = 10 -%}
 
-{%- assign sorted_days = data.events | sort: "date_time" -%}
+{%- assign sorted_days = caldav_50295.events | sort: "date_time" -%}
 
 <div class="layout layout--left">
   <div class="" style="display: flex; flex-flow: column wrap; height: 100%; gap: var(--gap);">
@@ -23,11 +23,8 @@
       {%- endif -%}
       {%- assign day_prev = day_s -%}
       <div>
-        <div class="label" data-clamp="3" style="font-size: 13px;">{{ event.summary }}</div>
-        {%- if event.description contains "Lunch 1" -%}
-        {%- else -%}
-        <div class="description" data-clamp="3">{{ event.description }}</div>
-        {%- endif -%}
+        <div class="label" data-clamp="3" style="font-size: 13px;">{{ event.summary | remove: "Lunch 1: " }}</div>
+        <div class="description" data-clamp="3">{{ event.description | remove: "Lunch" | remove: "Gå till uppgiften" }}</div>
       </div>
     </div>
     {%- if i == show %}{% break %}{% endif -%}
