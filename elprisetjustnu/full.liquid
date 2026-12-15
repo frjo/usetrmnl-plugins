@@ -5,12 +5,12 @@
 {%- assign day_u = data.first.time_start | date: "%u" | plus: 0 -%}
 {%- assign day = days_l[day_u] -%}
 
-<!-- import Highcharts + Chartkick libraries -->
-<script src="https://usetrmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
-<script src="https://usetrmnl.com/js/chartkick/5.0.1/chartkick.min.js"></script>
+<script src="https://trmnl.com/js/highcharts/12.3.0/highcharts.js"></script>
+<script src="https://trmnl.com/js/highcharts/12.3.0/pattern-fill.js"></script>
+<script src="https://trmnl.com/js/chartkick/5.0.1/chartkick.min.js"></script>
 
-<div class="layout">
-  <div id="elpris" style="width: 100%"></div>
+<div class="layout layout--col">
+  <div id="elpris" class="w--full stretch-y"></div>
 </div>
 
 <div class="title_bar">
@@ -20,76 +20,45 @@
 </div>
 
 <script>
-  const data_json = {{ data | json }};
+  (function () {
+    const prices = {{ data | json }}.reduce(function (o, p) { o[p.time_start] = p.SEK_per_kWh; return o; }, {});
+    const el = "elpris";
 
-  const data = data_json.reduce(function(output,hour) {
-    output[hour.time_start] = hour.SEK_per_kWh;
-    return output;
-  },{});
-
-  // recommended configs to achieve the TRMNL Framework aesthetic
-  const layoutEl = document.getElementById('elpris').closest('.layout');
-  const chartHeight = layoutEl ? Math.max(layoutEl.offsetHeight - 10, 300) : 380;
-
-  const createChart = function() {
-    new Chartkick["LineChart"](
-    "elpris",
-    data,
-    {
-      adapter: "highcharts", // chartjs, google, etc available
-      prefix: "",
-      suffix: " kr",
-      thousands: ",",
-      points: true,
-      colors: ["black"],
-      curve: false,
-      library: {
-        chart: {
-          height: chartHeight
-        },
-        plotOptions: {
-          series: {
-            animation: false,
-            lineWidth: 4
+    // Height is measured from the stretch-y box so layout padding and title bars are excluded.
+    const build = function () {
+      const px = function (v) { return TRMNLPaint.px(v, { el: el }); };
+      const h = document.getElementById(el).clientHeight;
+      return new Chartkick.LineChart(el, prices, {
+        adapter: "highcharts",
+        suffix: " kr",
+        decimal: ",",
+        thousands: " ",
+        points: false,
+        curve: false,
+        height: h + "px",
+        colors: [TRMNLCharts.series(0, 1, { el: el })],
+        library: TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
+          chart: { height: h },
+          time: { timezone: "Europe/Stockholm" },
+          plotOptions: { series: { animation: false, lineWidth: px(4) } },
+          yAxis: { gridLineDashStyle: "shortdot", tickAmount: 5 },
+          xAxis: {
+            type: "datetime",
+            lineWidth: 0,
+            gridLineDashStyle: "dot",
+            tickWidth: 1,
+            tickLength: 0,
+            tickPixelInterval: px(120),
+            labels: { format: "{value:%H:%M}" }
           }
-        },
-        yAxis: {
-          labels: {
-            style: {
-              fontSize: "16px",
-              color:"#000000"
-            }
-          },
-          gridLineDashStyle: "shortdot",
-          gridLineWidth: 1,
-          gridLineColor: "#000000",
-          tickAmount: 5
-        },
-        xAxis: {
-          type: "daytime",
-          labels: {
-            style: {
-              fontSize: "16px",
-              color: "#000000"
-            },
-            format: '{value:%H:%S}'
-          },
-          lineWidth: 0,
-          gridLineDashStyle: "dot",
-          tickWidth: 1,
-          tickLength: 0,
-          gridLineWidth: 1,
-          gridLineColor: "#000000",
-          tickPixelInterval: 120
-        }
-      }
-    });
-  };
+        })
+      });
+    };
 
-  // ensure your chart loads before plugin render is generated
-  if ("Chartkick" in window) {
-    createChart();
-  } else {
-    window.addEventListener("chartkick:load", createChart, true);
-  }
+    let tries = 0;
+    (function ready() {
+      if (window.TRMNLCharts && window.Chartkick) return TRMNLCharts.watch(el, build);
+      if (++tries < 200) setTimeout(ready, 50);
+    })();
+  })();
 </script>
