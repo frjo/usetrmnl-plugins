@@ -46,14 +46,14 @@
           // Chartkick defaults to useUTC: false, which makes Highcharts ignore timezone.
           time: { useUTC: null, timezone: "Europe/Stockholm" },
           plotOptions: { series: { animation: false, lineWidth: px(4) } },
-          yAxis: { gridLineDashStyle: "shortdot", tickAmount: 5 },
+          yAxis: { gridLineDashStyle: "shortdot", tickAmount: 8 },
           xAxis: {
             type: "datetime",
             lineWidth: 0,
             gridLineDashStyle: "dot",
             tickWidth: 1,
             tickLength: 0,
-            tickPixelInterval: px(120),
+            tickPixelInterval: px(60),
             labels: { format: "{value:%H:%M}" }
           }
         })
