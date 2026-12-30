@@ -39,7 +39,8 @@
         colors: [TRMNLCharts.series(0, 1, { el: el })],
         library: TRMNLCharts.merge(TRMNLCharts.options({ el: el }), {
           chart: { height: h },
-          time: { timezone: "Europe/Stockholm" },
+          // Chartkick defaults to useUTC: false, which makes Highcharts ignore timezone.
+          time: { useUTC: null, timezone: "Europe/Stockholm" },
           plotOptions: { series: { animation: false, lineWidth: px(4) } },
           yAxis: { gridLineDashStyle: "shortdot", tickAmount: 5 },
           xAxis: {
